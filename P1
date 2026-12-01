@@ -1,0 +1,62 @@
+//Build a Docker Container from a Custom Dockerfile
+What you will create
+Program-1/
+├── Dockerfile
+├── requirements.txt
+└── app.py
+
+mkdir P1
+cd P1
+nano Dockerfile
+
+# This is a Dockerfile
+# Dockerfile is a set of instructions that Docker
+# uses to build a container images
+
+# Use a slim Python base image
+FROM python:3.9-slim
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy the requirements file and install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the application code
+COPY . .
+
+# Set Flask environment variables
+ENV FLASK_APP=app.py
+ENV FLASK_RUN_HOST=0.0.0.0
+ENV FLASK_RUN_PORT=5000
+
+# Expose the port the Flask app will run on
+EXPOSE 5000
+
+# Define the command to run the Flask application
+CMD ["flask", "run"]
+
+nano app.py
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def hello():
+    return "Hello, Docker!"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+nano requirements.txt
+
+flask
+
+sudo docker build -t P1 .
+sudo docker images
+docker run -d -p 5000:5000 --name flask-container program-1
+sudo docker ps
+
+Test at http://localhost:5000
