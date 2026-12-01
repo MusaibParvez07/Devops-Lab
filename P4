@@ -1,0 +1,85 @@
+// Integrate Git with Docker for Source-Controlled Application Builds
+Aim: To integrate Git with Docker so that application source code is maintained using Git and a Docker image is built from the source-controlled application.
+P4/
+├── app.py
+├── requirements.txt
+└── Dockerfile
+
+git --version
+docker --version
+sudo apt update
+sudo apt install git -y
+
+mkdir P4
+cd P4
+git config --global user.name "MusaibParvez07"
+git config --global user.email "parvezmusaib2@gmail.com"
+
+nano app.py
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello from Git and Docker!"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+nano requirements.txt
+flask
+
+nano Dockerfile
+
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+
+git init
+git status
+git add .
+git commit -m "Initial commit of Flask application"
+git log --oneline
+
+sudo docker build -t p4 .
+sudo docker images
+sudo docker run -d -p 5000:5000 --name pg4-container p4
+sudo docker ps
+
+Test at http://localhost:5000
+
+nano app.py
+return "Updated application using Git and Docker!"
+
+git status
+git diff
+git add app.py
+git commit -m "Update Flask application message"
+sudo docker build -t p4:v2 .
+sudo docker stop pg4-container
+sudo docker rm pg4-container
+sudo docker run -d -p 5000:5000 --name pg4-container p4:v2
+curl http://localhost:5000
+
+To push in Github account:
+cd ~/P4
+ls -a
+git status
+git add .
+git remote add origin https://github.com/MusaibParvez07/P4-Git-Docker.git
+git remote -v
+git branch -M main
+git push -u origin main
+
+If GitHub asks for authentication: Use Token
