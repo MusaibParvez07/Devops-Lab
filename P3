@@ -35,7 +35,7 @@ CMD ["python", "app.py"]
 
 sudo docker build -t p3-flask .
 sudo docker images
-sudo docker run -d -p 5000:5000 --name pg3-container pg3-flask
+sudo docker run -d -p 5000:5000 --name pg3-container p3
 sudo docker ps
 
 Test at http://localhost:5000
