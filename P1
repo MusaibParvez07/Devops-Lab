@@ -1,6 +1,6 @@
 //Build a Docker Container from a Custom Dockerfile
 What you will create
-Program-1/
+P1/
 ├── Dockerfile
 ├── requirements.txt
 └── app.py
@@ -54,7 +54,7 @@ nano requirements.txt
 
 flask
 
-sudo docker build -t P1 .
+sudo docker build -t p1 .
 sudo docker images
 docker run -d -p 5000:5000 --name flask-container program-1
 sudo docker ps
