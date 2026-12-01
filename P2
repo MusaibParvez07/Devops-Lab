@@ -83,7 +83,7 @@ nano package.json
     "start": "node dist/index.js",
     "build": "mkdir -p dist && cp -r src/* dist/"
   },
-  "author": "Deepika K",
+  "author": "Musaib Parvez P",
   "license": "MIT",
   "dependencies": {
     "express": "^4.18.2"
@@ -96,6 +96,6 @@ npm start
 
 sudo docker build -t p2 .
 sudo docker images
-sudo docker run -d -p 3000:3000 --name program-2-container program-2
+sudo docker run -d -p 3000:3000 --name program-2-container p2
 sudo docker ps
 Test at http://localhost:3000
