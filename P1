@@ -56,7 +56,7 @@ flask
 
 sudo docker build -t p1 .
 sudo docker images
-docker run -d -p 5000:5000 --name flask-container program-1
+docker run -d -p 5000:5000 --name flask-container p1
 sudo docker ps
 
 Test at http://localhost:5000
