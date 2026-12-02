@@ -1,0 +1,92 @@
+// Demonstrate CI Integration by Running Jenkins in a Docker Container
+P5/
+│
+├── Dockerfile
+└── docker-compose.yml//
+
+nano Dockerfile
+
+FROM jenkins/jenkins:lts
+
+# Switch to root user to install tools
+USER root
+
+# Install Docker inside Jenkins container
+RUN apt-get update && apt-get install -y docker.io
+
+# Switch back to Jenkins user
+USER jenkins
+
+nano docker-compose.yml
+
+version: '3.8'
+
+services:
+  jenkins:
+    build: .
+    image: program5-jenkins:latest
+    container_name: jenkins-ci
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
+
+sudo docker compose up --build -d
+sudo docker ps
+sudo docker logs jenkins-ci
+sudo docker exec jenkins-ci cat /var/jenkins_home/secrets/initialAdminPassword
+
+Copy this password somewhere temporarily. You will need it in the browser.
+http://localhost:8080
+Open Jenkins
+Follow these steps:
+1. Enter the initial administrator password obtained in Step 7.
+2. Click Continue.
+3. Select Install suggested plugins.
+4. Wait for the plugins to install.
+5. Create your administrator account.
+6. Continue and finish the setup.
+You should now reach the Jenkins dashboard.
+
+Now On the Jenkins dashboard:
+1. Click New Item.
+2. Enter the name PG5-CI-Pipeline.
+3. Select Pipeline.
+4. Click OK.
+5. Scroll down to the Pipeline section.
+6. Under Definition, select Pipeline script.
+7. Paste this script:
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing the application...'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deployment completed successfully!'
+            }
+        }
+    }
+}
+
+Click Save.
+Click Build Now.
+Open the build number under Build History and click Console Output.
+sudo docker exec jenkins-ci docker --version
+sudo docker exec jenkins-ci which docker
