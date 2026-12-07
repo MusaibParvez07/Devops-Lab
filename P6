@@ -1,0 +1,134 @@
+// Deploy an Automated Build Pipeline Using Docker Hub
+This program focuses on connecting your source-code repository on GitHub with Docker Hub and GitHub Container Registry (GHCR), so Docker images can be built, tagged and pushed.//
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+program-6/
+│
+├── Dockerfile
+├── package.json
+├── package-lock.json
+├── node_modules/
+│
+└── src/
+    └── index.js
+
+
+docker --version
+git --version
+docker compose version
+
+If any are missing:
+sudo apt update
+sudo apt install docker.io git docker-compose-v2 -y
+sudo systemctl enable --now docker
+
+Step 2: Create a GitHub Personal Access Token (PAT)
+Your manual requires a GitHub PAT for GHCR authentication.
+1. Open GitHub.
+2. Sign in to your account.
+3. Navigate to Settings.
+4. Open Developer settings.
+5. Select Personal access tokens → Fine-grained tokens or Tokens (classic).
+6. For this lab's classic token procedure, select Generate new token (classic).
+7. Give it a name:
+PG6-Docker-Token
+
+8. Select the following scopes:
+- write:packages
+- read:packages
+9. Generate the token.
+10. Copy and save it securely.
+
+mkdir program-6
+cd program-6
+
+mkdir src
+nano src/index.js
+const express = require('express');
+
+const app = express();
+const PORT = 3000;
+
+app.get('/', (req, res) => {
+    res.send('Hello from Program 6 - Docker Hub!');
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+
+nano package.json
+{
+  "name": "program-6",
+  "version": "1.0.0",
+  "description": "Docker Hub automated build pipeline",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+
+npm install
+nano Dockerfile
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install --omit=dev
+
+COPY src/ ./src/
+
+EXPOSE 3000
+
+CMD ["npm", "start"]
+
+sudo docker build -t program-6 .
+sudo docker images
+sudo docker run -d -p 3000:3000 --name pg6-container program-6
+sudo docker ps
+
+Open your browser:
+http://localhost:3000
+
+sudo docker stop pg6-container
+sudo docker rm pg6-container
+
+sudo docker tag program-6 musaibparvez07/program-6:latest
+sudo docker images
+sudo docker login -u musaibparvez07
+Enter PAT from Dockerhub for Password
+sudo docker push musaibparvez07/program-6:latest
+
+ghcr.io/musaibparvez07/program-6:latest
+sudo docker tag program-6 ghcr.io/musaibparvez07/program-6:latest
+sudo docker login ghcr.io -u musaibparvez07
+When asked for a password, enter the GitHub PAT created in Step 2.
+sudo docker push ghcr.io/musaibparvez07/program-6:latest
+
+
+Create a new GitHub repository.
+1. Open GitHub.
+2. Click the + icon.
+3. Select New repository.
+4. Enter the name:
+   program-6
+5. Select Public.
+6. Do not initialize it with README or other files.
+7. Click Create repository.
+
+git init
+git config --global user.name "Musaibparvez07"
+git config --global user.email "parvezmusaib2@gmail.com"
+nano .gitignore
+node_modules/
+.env
+
+git add .
+git commit -m "Initial commit of Program 6"
+git remote add origin https://github.com/musaibparvez07/program-6.git
+git branch -M main
+git push -u origin main
